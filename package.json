@@ -1,0 +1,14 @@
+{
+  "name": "soup-or-broth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Soup or Broth? — a swipe game hosted on Cloudflare Pages with D1.",
+  "scripts": {
+    "build": "node scripts/build-deck.mjs",
+    "dev": "npx wrangler pages dev public --d1 DB=soup-or-broth"
+  },
+  "devDependencies": {
+    "wrangler": "^4.40.0"
+  }
+}
