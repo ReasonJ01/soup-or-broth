@@ -11,7 +11,7 @@ const items = source.items;
 const publicDeck = {
   title: source.title,
   version: source.version,
-  items: items.map(({ id, name, origin, image, credit }) => ({ id, name, origin, image, credit })),
+  items: items.map(({ id, name, origin, description, image, credit }) => ({ id, name, origin, description, image, credit })),
 };
 writeFileSync(join(root, "public/deck.json"), JSON.stringify(publicDeck));
 

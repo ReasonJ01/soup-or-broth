@@ -1,6 +1,6 @@
 # Soup or Broth?
 
-A swipe deck game: 72 soups, broths and brothy things from around the world. Swipe left for **soup**, right for **broth**, and at the end add your name to save your answers. Results are scored by how often you agree with the crowd's majority verdict, with a leaderboard and a head-to-head comparison for any two players.
+A swipe deck game: 50 soups, broths and brothy things from around the world. Swipe left for **soup**, right for **broth** (tap any card for a short description of the dish), and at the end add your name to save your answers. Results are scored by how often you agree with the crowd's majority verdict, with a leaderboard and a head-to-head comparison for any two players.
 
 Live at **https://soup.reason.place/**.
 
@@ -12,7 +12,9 @@ Live at **https://soup.reason.place/**.
 ## Playing
 
 - Swipe / drag the card left for soup, right for broth; or use the buttons or arrow keys. `Z` / Backspace undoes.
-- Progress is saved after every answer in `localStorage` (`soup-or-broth:v1:progress`), so a reload resumes at the first unanswered dish. The progress bar shows answered / 72.
+- Tap or click the top card (or its `i` button, or press `I`) to open a sheet with the dish's origin, description and photo credit; Escape, the backdrop or the button closes it.
+- Progress is saved after every answer in `localStorage` (`soup-or-broth:v1:progress`), so a reload resumes at the first unanswered dish. The progress bar shows answered / 50.
+- After finishing, use **Start over** on the results screen (saved or unsaved) to clear local answers and play a fresh round.
 - After the last card you enter a display name. The browser keeps a player id + secret (`soup-or-broth:v1:player`) so replaying from the same browser updates your entry rather than duplicating it.
 - Leaderboard ranks players with 10+ answers by agreement % with the crowd. An item's majority is soup or broth by simple count; a tie counts as agreement for everyone. Ties break on answered count, then name.
 - Compare any two players by shared answers: agreement %, both-soup / both-broth / split counts, and the dishes where they differ. Share links use `#/compare?a=<id>&b=<id>`.
@@ -60,11 +62,11 @@ The production project is a Cloudflare Pages project `soup-or-broth` with produc
 
 ## Adding or editing dishes
 
-1. Edit `data/deck.json` (each item: `id`, `name`, `origin`, `image`, `credit`).
+1. Edit `data/deck.json` (each item: `id`, `name`, `origin`, `description`, `image`, `credit`). The deck is capped at 50 cards in the UI copy; update copy if you change that.
 2. Put a 4:5 JPEG in `public/img/<id>.jpg` (the deck is built for 720×900 crops).
 3. Run `npm run build` to refresh `public/deck.json`, `public/credits.html` and the API's id allow-list in `functions/_lib/deck.js`.
 4. Commit and push.
 
 ## Photos
 
-All 72 dish photos are from Wikimedia Commons under their respective licences (CC BY, CC BY-SA, CC0, public domain and similar). Per-photo attribution, licence links and source links are in `public/credits.html` (also linked in the game footer) and in `data/deck.json`.
+All 50 dish photos are from Wikimedia Commons under their respective licences (CC BY, CC BY-SA, CC0, public domain and similar). Per-photo attribution, licence links and source links are in `public/credits.html` (also linked in the game footer) and in `data/deck.json`.

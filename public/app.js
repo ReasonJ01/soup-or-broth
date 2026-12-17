@@ -209,7 +209,7 @@ function renderHome() {
       </div>
     </section>
     <section class="how" aria-label="How to play">
-      <div class="how-card"><span class="how-num">1</span><h2>Swipe</h2><p>Drag the card left for soup, right for broth. Or tap the buttons — arrow keys work on a keyboard too.</p></div>
+      <div class="how-card"><span class="how-num">1</span><h2>Swipe</h2><p>Drag the card left for soup, right for broth. Tap it for a dish description, or use the buttons and arrow keys.</p></div>
       <div class="how-card"><span class="how-num">2</span><h2>Resume anytime</h2><p>Every answer is kept in this browser, so you can close the tab and pick up exactly where you left off.</p></div>
       <div class="how-card"><span class="how-num">3</span><h2>Face the crowd</h2><p>Add your name at the end. You'll see how often you agree with everyone else — and how you compare with a friend.</p></div>
     </section>
@@ -242,10 +242,16 @@ function renderHome() {
 function currentIndex() {
   return deck.items.findIndex((it) => !state.answers[it.id]);
 }
+function currentItem() {
+  const idx = currentIndex();
+  return idx < 0 ? null : deck.items[idx];
+}
 
 function cardHTML(item, pos) {
+  const info = pos === 0 ? `<button class="card-info" type="button" aria-label="About ${esc(item.name)}" title="About this dish">i</button>` : "";
   return `<article class="card card-${pos}" data-id="${esc(item.id)}">
     <img src="${esc(item.image)}" alt="${esc(item.name)}" draggable="false" decoding="async">
+    ${info}
     <div class="card-shade"></div>
     <div class="card-meta">
       <span class="card-origin">${esc(item.origin)}</span>
@@ -274,7 +280,7 @@ function renderGame() {
         <button class="choice-btn choice-soup" id="btn-soup" type="button"><span class="arrow" aria-hidden="true">←</span> Soup</button>
         <button class="choice-btn choice-broth" id="btn-broth" type="button">Broth <span class="arrow" aria-hidden="true">→</span></button>
       </div>
-      <p class="game-hint">Drag the card, tap a button, or use <kbd>←</kbd> <kbd>→</kbd> · <kbd>Z</kbd> to undo</p>
+      <p class="game-hint"><span class="hint-tap">Tap the card for a description</span><span class="hint-touch"> · swipe left or right to call it</span><span class="hint-keys"> · drag, or use <kbd>←</kbd> <kbd>→</kbd> · <kbd>Z</kbd> to undo</span></p>
     </main>
   </div>`;
 
@@ -298,6 +304,8 @@ function renderDeck() {
   const slice = deck.items.slice(idx, idx + 3);
   deckEl.innerHTML = slice.map((item, i) => cardHTML(item, i)).join("");
   wireDrag();
+  const infoBtn = $("#deck .card-0 .card-info");
+  if (infoBtn) infoBtn.addEventListener("click", (e) => { e.stopPropagation(); openDishInfo(currentItem()); });
   preloadNext(idx);
 }
 
@@ -317,6 +325,7 @@ function wireDrag() {
   };
 
   card.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".card-info")) return;
     if (busy || dragging || (e.pointerType === "mouse" && e.button !== 0)) return;
     dragging = true;
     pid = e.pointerId;
@@ -338,22 +347,57 @@ function wireDrag() {
     dragging = false;
     try { card.releasePointerCapture(pid); } catch { /* ignore */ }
     card.classList.remove("dragging");
-    const dt = Math.max(1, performance.now() - t0);
-    const vx = dx / dt;
+    const elapsed = Math.max(1, performance.now() - t0);
+    const vx = dx / elapsed;
     const threshold = Math.min(96, Math.max(56, card.offsetWidth * 0.26));
     const fling = Math.abs(dx) > threshold || (Math.abs(vx) > 0.55 && Math.abs(dx) > 28);
     if (fling) {
       commit(dx < 0 ? "soup" : "broth");
-    } else {
-      card.style.transition = "transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1)";
-      card.style.transform = "";
-      stampSoup.style.opacity = "0";
-      stampBroth.style.opacity = "0";
-      setTimeout(() => { card.style.transition = ""; }, 300);
+      return;
     }
+    card.style.transition = "transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1)";
+    card.style.transform = "";
+    stampSoup.style.opacity = "0";
+    stampBroth.style.opacity = "0";
+    setTimeout(() => { card.style.transition = ""; }, 300);
+    if (Math.hypot(dx, dy) < 9 && elapsed < 600) openDishInfo(currentItem());
   };
   card.addEventListener("pointerup", finish);
   card.addEventListener("pointercancel", finish);
+}
+
+function creditHTML(item) {
+  const c = item.credit || {};
+  const author = esc(c.author || "Wikimedia Commons contributor");
+  const lic = c.license ? (c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="license noopener">${esc(c.license)}</a>` : esc(c.license)) : "";
+  const src = c.filePage ? `<a href="${esc(c.filePage)}" target="_blank" rel="noopener">Original photo</a>` : "";
+  return [author, lic, src].filter(Boolean).join(" · ");
+}
+
+function openDishInfo(item) {
+  if (!item) return;
+  const old = document.getElementById("dish-dialog");
+  if (old) old.remove();
+  const dlg = document.createElement("dialog");
+  dlg.className = "dish-dialog";
+  dlg.id = "dish-dialog";
+  dlg.setAttribute("aria-labelledby", "dish-title");
+  dlg.innerHTML = `<div class="dish-sheet">
+    <img class="dish-sheet-img" src="${esc(item.image)}" alt="${esc(item.name)}">
+    <div class="dish-sheet-body">
+      <p class="eyebrow">${esc(item.origin)}</p>
+      <h2 id="dish-title">${esc(item.name)}</h2>
+      <p class="dish-desc">${esc(item.description || "")}</p>
+      <p class="dish-credit">Photo: ${creditHTML(item)}</p>
+      <button class="btn btn-primary dish-close" type="button">Back to the deck</button>
+    </div>
+  </div>`;
+  document.body.appendChild(dlg);
+  const close = () => { if (dlg.open) dlg.close(); };
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+  dlg.addEventListener("close", () => dlg.remove());
+  dlg.querySelector(".dish-close").addEventListener("click", close);
+  dlg.showModal();
 }
 
 function updateProgressUI() {
@@ -411,12 +455,14 @@ function undo() {
 
 window.addEventListener("keydown", (e) => {
   if (state.view !== "game") return;
+  if (document.querySelector("dialog.dish-dialog[open]")) return;
   const tag = (e.target && e.target.tagName) || "";
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
   if (e.repeat) return;
   const k = e.key;
   if (k === "ArrowLeft") { e.preventDefault(); commit("soup"); }
   else if (k === "ArrowRight") { e.preventDefault(); commit("broth"); }
+  else if (k === "i" || k === "I") { e.preventDefault(); openDishInfo(currentItem()); }
   else if (k === "Backspace" || k === "z" || k === "Z" || k === "u" || k === "U") { e.preventDefault(); undo(); }
 });
 
@@ -476,12 +522,19 @@ async function renderResults(token) {
           <p class="form-error" id="name-error" role="alert"></p>
           <p class="form-note">Only your name and these answers are stored. Names are visible on the leaderboard; your session secret stays in this browser.</p>
         </form>
+        <p class="form-note start-over-note">Rather not save? <button class="link-btn" id="start-over" type="button">Start over and clear your answers</button></p>
       </section>
       <section class="panel">
         ${reviewListHTML(state.answers, lb && lb.consensus)}
       </section>
     </main>${footerHTML()}`;
     $("#name-input")?.focus();
+    $("#start-over").addEventListener("click", () => {
+      if (confirm("Clear your answers and start a fresh round?")) {
+        resetProgress();
+        navigate("#/play");
+      }
+    });
     $("#save-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = $("#name-input");
@@ -522,7 +575,7 @@ async function renderResults(token) {
   const me = state.player;
   const players = (lb && lb.players) || [];
   const totalAnswers = lb ? lb.totalAnswers : 0;
-  const hasCrowd = lb && players.length > 1;
+  const hasCrowd = !!(lb && players.length > 1);
   const myRow = players.find((p) => p.id === me.id);
   const agreement = summary.agreement;
   const contra = [];
@@ -564,15 +617,15 @@ async function renderResults(token) {
         <div class="split-labels"><span class="l-soup">Soup ${soupPct}%</span><span class="l-broth">Broth ${brothPct}%</span></div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><span class="stat-num">${agreement === null || !lb ? "—" : agreement + "%"}</span><span class="stat-label">agree with the crowd</span></div>
-        <div class="stat"><span class="stat-num">${summary.agree}</span><span class="stat-label">calls with the majority</span></div>
-        <div class="stat"><span class="stat-num">${total - summary.agree}</span><span class="stat-label">against the grain</span></div>
+        <div class="stat"><span class="stat-num">${!hasCrowd || agreement === null ? "—" : agreement + "%"}</span><span class="stat-label">agree with the crowd</span></div>
+        <div class="stat"><span class="stat-num">${hasCrowd ? summary.agree : "—"}</span><span class="stat-label">calls with the majority</span></div>
+        <div class="stat"><span class="stat-num">${hasCrowd ? total - summary.agree : "—"}</span><span class="stat-label">against the grain</span></div>
       </div>
       <p class="muted">${crowdNote}${myRow && myRow.rank ? ` You're currently <strong>#${myRow.rank}</strong> on the leaderboard.` : ""}</p>
       <div class="result-actions">
         <a class="btn btn-primary" href="#/leaderboard">See the leaderboard</a>
         <a class="btn" href="#/compare">Compare with a friend</a>
-        <button class="btn btn-ghost" id="play-again" type="button">Play again</button>
+        <button class="btn btn-ghost" id="play-again" type="button">Start over</button>
       </div>
     </section>
     ${contra.length && hasCrowd ? `<section class="panel">
