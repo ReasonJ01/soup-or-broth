@@ -1,6 +1,14 @@
 /img/*
   Cache-Control: public, max-age=604800
 
+/style.css
+  X-Test: one
+  Cache-Control: no-store
+
+/app.js
+  X-Test: two
+  Cache-Control: no-store
+
 /*
   Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
