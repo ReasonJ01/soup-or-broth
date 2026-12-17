@@ -133,7 +133,7 @@ function agreementFor(answers, consensusMap) {
     if (choice === "soup") soup++;
     else broth++;
     const c = consensusMap && consensusMap[item.id];
-    if (!c || !c.total || c.majority === null || c.majority === choice) agree++;
+    if (c && c.majority === choice) agree++;
   }
   return { answered, agree, soup, broth, agreement: answered ? Math.round((100 * agree) / answered) : null };
 }
@@ -598,7 +598,7 @@ async function renderResults(token) {
   let crowdNote;
   if (!lb) crowdNote = "Couldn't reach the leaderboard just now — your answers are saved. Refresh to see how the crowd voted.";
   else if (!hasCrowd) crowdNote = "You're first to the table — crowd agreement will get more interesting once a friend has played.";
-  else crowdNote = `You matched the majority on ${summary.agree} of ${total} dishes. Ties count for everyone.`;
+  else crowdNote = `You matched the majority on ${summary.agree} of ${total} dishes. Ties have no majority to match.`;
 
   app.innerHTML = `${headerHTML("")}
   <main class="page">
@@ -619,7 +619,7 @@ async function renderResults(token) {
       <div class="stat-grid">
         <div class="stat"><span class="stat-num">${!hasCrowd || agreement === null ? "—" : agreement + "%"}</span><span class="stat-label">agree with the crowd</span></div>
         <div class="stat"><span class="stat-num">${hasCrowd ? summary.agree : "—"}</span><span class="stat-label">calls with the majority</span></div>
-        <div class="stat"><span class="stat-num">${hasCrowd ? total - summary.agree : "—"}</span><span class="stat-label">against the grain</span></div>
+        <div class="stat"><span class="stat-num">${hasCrowd ? total - summary.agree : "—"}</span><span class="stat-label">not with the majority</span></div>
       </div>
       <p class="muted">${crowdNote}${myRow && myRow.rank ? ` You're currently <strong>#${myRow.rank}</strong> on the leaderboard.` : ""}</p>
       <div class="result-actions">
@@ -653,7 +653,7 @@ async function renderLeaderboard(token) {
   const app = $("#app");
   app.innerHTML = `${headerHTML("leaderboard")}
   <main class="page">
-    <div class="page-head"><p class="eyebrow">The crowd</p><h1>Leaderboard</h1><p>Ranked by how often each player agrees with the crowd's majority verdict. Answer ${10}+ dishes to qualify; ties count for everyone.</p></div>
+    <div class="page-head"><p class="eyebrow">The crowd</p><h1>Leaderboard</h1><p>Ranked by how often each player matches the crowd's majority verdict. Answer ${10}+ dishes to qualify; ties have no majority to match.</p></div>
     <div class="loading">Tallying the votes…</div>
   </main>${footerHTML()}`;
 
@@ -701,7 +701,7 @@ async function renderLeaderboard(token) {
 
   app.innerHTML = `${headerHTML("leaderboard")}
   <main class="page">
-    <div class="page-head"><p class="eyebrow">The crowd</p><h1>Leaderboard</h1><p>Ranked by how often each player agrees with the crowd's majority verdict. Answer ${data.minRanked}+ dishes to qualify; ties count for everyone.</p></div>
+    <div class="page-head"><p class="eyebrow">The crowd</p><h1>Leaderboard</h1><p>Ranked by how often each player matches the crowd's majority verdict. Answer ${data.minRanked}+ dishes to qualify; ties have no majority to match.</p></div>
     ${players.length === 0 ? `<div class="panel empty-state"><h2>No one's at the table yet</h2><p>Be the first to take on the deck and set the consensus everyone else will be measured against.</p><a class="btn btn-primary" href="#/play">Start playing</a></div>` : `
       <div class="board-stats"><span>${plural(data.totalPlayers, "player")}</span><span>·</span><span>${plural(data.totalAnswers, "vote")} cast</span>${data.totalPlayers === 1 ? '<span>·</span><span>Invite a friend so there is a crowd to agree with</span>' : ""}</div>
       <ol class="board">${rows}</ol>

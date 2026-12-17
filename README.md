@@ -16,7 +16,7 @@ Live at **https://soup.reason.place/**.
 - Progress is saved after every answer in `localStorage` (`soup-or-broth:v1:progress`), so a reload resumes at the first unanswered dish. The progress bar shows answered / 50.
 - After finishing, use **Start over** on the results screen (saved or unsaved) to clear local answers and play a fresh round.
 - After the last card you enter a display name. The browser keeps a player id + secret (`soup-or-broth:v1:player`) so replaying from the same browser updates your entry rather than duplicating it.
-- Leaderboard ranks players with 10+ answers by agreement % with the crowd. An item's majority is soup or broth by simple count; a tie counts as agreement for everyone. Ties break on answered count, then name.
+- Leaderboard ranks players with 10+ answers by agreement % with the crowd. An item's majority is soup or broth by simple count; agreement requires matching a strict majority, so a tie has no majority to match. Equal scores break on answered count, then name.
 - Compare any two players by shared answers: agreement %, both-soup / both-broth / split counts, and the dishes where they differ. Share links use `#/compare?a=<id>&b=<id>`.
 
 ## API

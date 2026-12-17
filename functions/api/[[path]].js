@@ -61,8 +61,8 @@ function summarise(answers, map) {
     answered++;
     if (choice === "soup") soup++;
     else broth++;
-    // A tie (or no votes) counts as agreement either way.
-    if (entry.majority === null || entry.majority === choice) agree++;
+    // Only a strict majority is a match; a tie has no majority to match.
+    if (entry.majority === choice) agree++;
   }
   return { answered, soup, broth, agree, agreement: answered ? Math.round((100 * agree) / answered) : null };
 }

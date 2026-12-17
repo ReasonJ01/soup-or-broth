@@ -9,5 +9,5 @@ Live: https://soup.reason.place/ (Cloudflare Pages project `soup-or-broth`, Git 
 - Each deck item in `data/deck.json` carries a `description` shown in the tap/`i` dish-info dialog. Keep descriptions out of the swipe logic.
 - The results screen has a **Start over** action (both unsaved and saved views) that clears local progress but keeps the stored player id/secret so saving again updates the same player.
 - The API stores only a SHA-256 of each player's secret; the client generates the secret and keeps it in localStorage. Re-submitting an existing name with a different secret must return 409.
-- Leaderboard agreement: per dish, majority is strict count; ties (and dishes with no votes) count as agreement for everyone. Players need 10+ answers to rank.
+- Leaderboard agreement: per dish, majority is a strict count; only matching a strict majority counts as agreement (ties have no majority to match). Players need 10+ answers to rank.
 - Verify changes against the deployed site or `wrangler pages dev`, including resume-after-reload, name conflict (409), and compare.
