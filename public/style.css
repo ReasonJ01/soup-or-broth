@@ -510,11 +510,11 @@ details.review-details[open] summary::before { content: "－"; }
 }
 
 @media (max-width: 560px) {
-  .site-header { padding: 16px 16px 6px; }
-  .brand { font-size: 18px; gap: 7px; }
-  .brand svg { width: 23px; height: 23px; }
-  .site-nav { gap: 0; }
-  .site-nav a { padding: 7px 9px; font-size: 13.5px; }
+  .site-header { padding: 14px 16px 6px; flex-wrap: wrap; gap: 2px 10px; }
+  .brand { font-size: 16.5px; gap: 6px; }
+  .brand svg { width: 22px; height: 22px; }
+  .site-nav { gap: 0; margin-left: auto; }
+  .site-nav a { padding: 6px 7px; font-size: 13px; }
   .home, .page { padding-left: 16px; padding-right: 16px; }
   .lede { font-size: 16.5px; }
   .stat-grid { grid-template-columns: 1fr; }
