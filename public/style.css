@@ -190,6 +190,7 @@ img { max-width: 100%; }
   position: relative; aspect-ratio: 4 / 5;
   width: min(88vw, 390px, calc((100dvh - 320px) * 0.8));
   min-width: 230px;
+  margin-bottom: 26px;
 }
 .card {
   position: absolute; inset: 0; border-radius: 26px; overflow: hidden; background: #d8cbb4;
@@ -218,11 +219,11 @@ img { max-width: 100%; }
 .card-0 { z-index: 3; cursor: grab; touch-action: none; }
 .card-0.dragging { cursor: grabbing; }
 .card-1 {
-  z-index: 2; transform: translateY(14px) scale(0.945); filter: brightness(0.94);
+  z-index: 2; transform: translateY(10px) scale(0.95); filter: brightness(0.94);
   transition: transform 0.3s ease, filter 0.3s ease; pointer-events: none;
 }
 .card-2 {
-  z-index: 1; transform: translateY(28px) scale(0.89); filter: brightness(0.87);
+  z-index: 1; transform: translateY(20px) scale(0.9); filter: brightness(0.87);
   transition: transform 0.3s ease, filter 0.3s ease; pointer-events: none;
 }
 .card-1 .stamp, .card-2 .stamp { display: none; }
