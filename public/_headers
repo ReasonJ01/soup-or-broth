@@ -1,20 +1,8 @@
 /img/*
   Cache-Control: public, max-age=604800
 
-/deck.json
-  Cache-Control: public, max-age=0, must-revalidate
-
-/
-  Cache-Control: public, max-age=0, must-revalidate
-/index.html
-  Cache-Control: public, max-age=0, must-revalidate
-
-/app.js
-  Cache-Control: public, max-age=0, must-revalidate
-/style.css
-  Cache-Control: public, max-age=0, must-revalidate
-
 /*
+  Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
