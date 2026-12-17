@@ -806,32 +806,33 @@ async function renderCompare(token, params) {
   const onlyA = Object.keys(A.answers).filter((id) => !(id in B.answers)).length;
   const onlyB = Object.keys(B.answers).filter((id) => !(id in A.answers)).length;
 
-  const splitItems = [], agreeItems = [];
+  const splitItems = [], bothSoupItems = [], bothBrothItems = [], onlyAItems = [], onlyBItems = [];
   for (const item of deck.items) {
     const ca = A.answers[item.id], cb = B.answers[item.id];
-    if (!ca || !cb) continue;
-    if (ca === cb) agreeItems.push({ item, ca, cb });
-    else splitItems.push({ item, ca, cb });
+    if (ca && cb) {
+      if (ca !== cb) splitItems.push({ item, ca, cb });
+      else if (ca === "soup") bothSoupItems.push({ item, ca, cb });
+      else bothBrothItems.push({ item, ca, cb });
+    } else if (ca) onlyAItems.push({ item, ca });
+    else if (cb) onlyBItems.push({ item, cb });
   }
+  const agreeItems = [...bothSoupItems, ...bothBrothItems];
 
-  const splitHTML = splitItems.map(({ item, ca, cb }) => `<li><img class="thumb" src="${esc(item.image)}" alt="" loading="lazy"><div class="cmp-main"><span class="cmp-name">${esc(item.name)}</span><div class="cmp-calls"><span class="cmp-tag who">${esc(A.name)}</span><span class="cmp-tag ${ca}">${ca}</span><span class="cmp-tag who">${esc(B.name)}</span><span class="cmp-tag ${cb}">${cb}</span></div></div></li>`).join("");
-  const agreeHTML = agreeItems.map(({ item, ca }) => `<li><img class="thumb" src="${esc(item.image)}" alt="" loading="lazy"><div class="cmp-main"><span class="cmp-name">${esc(item.name)}</span><div class="cmp-calls"><span class="cmp-tag ${ca}">Both ${ca}</span></div></div></li>`).join("");
+  const splitItemHTML = ({ item, ca, cb }) => `<li><img class="thumb" src="${esc(item.image)}" alt="" loading="lazy"><div class="cmp-main"><span class="cmp-name">${esc(item.name)}</span><div class="cmp-calls"><span class="cmp-tag who">${esc(A.name)}</span><span class="cmp-tag ${ca}">${ca}</span><span class="cmp-tag who">${esc(B.name)}</span><span class="cmp-tag ${cb}">${cb}</span></div></div></li>`;
+  const agreeItemHTML = ({ item, ca }) => `<li><img class="thumb" src="${esc(item.image)}" alt="" loading="lazy"><div class="cmp-main"><span class="cmp-name">${esc(item.name)}</span><div class="cmp-calls"><span class="cmp-tag ${ca}">Both ${ca}</span></div></div></li>`;
+  const onlyItemHTML = ({ item, ca }, person) => `<li><img class="thumb" src="${esc(item.image)}" alt="" loading="lazy"><div class="cmp-main"><span class="cmp-name">${esc(item.name)}</span><div class="cmp-calls"><span class="cmp-tag who">${esc(person)}</span><span class="cmp-tag ${ca}">${ca}</span></div></div></li>`;
 
-  const body = $("#compare-body");
-  body.className = "";
-  body.innerHTML = `
-    <div class="compare-hero">
-      <p class="compare-names"><strong>${esc(labelA)}</strong> <span>vs</span> <strong>${esc(labelB)}</strong></p>
-      <div class="compare-score">${stats.agreement === null ? "—" : stats.agreement + "<small>%</small>"}</div>
-      <p class="compare-sub">${stats.common ? `${stats.agree} of ${plural(stats.common, "shared dish", "shared dishes")} matched` : "You haven't both answered the same dish yet"}</p>
-      <div class="compare-chips">
-        <span class="chip">Both soup · ${stats.bothSoup}</span>
-        <span class="chip">Both broth · ${stats.bothBroth}</span>
-        <span class="chip">Split · ${stats.split}</span>
-        <span class="chip">${esc(A.name)} only · ${onlyA}</span>
-        <span class="chip">${esc(B.name)} only · ${onlyB}</span>
-      </div>
-    </div>
+  const splitHTML = splitItems.map(splitItemHTML).join("");
+  const agreeHTML = agreeItems.map(agreeItemHTML).join("");
+
+  const filters = {
+    "both-soup": { title: "Both called soup", items: bothSoupItems, html: bothSoupItems.map(agreeItemHTML).join(""), empty: "No dishes where you both called soup." },
+    "both-broth": { title: "Both called broth", items: bothBrothItems, html: bothBrothItems.map(agreeItemHTML).join(""), empty: "No dishes where you both called broth." },
+    "split": { title: "Where you split", items: splitItems, html: splitHTML, empty: "No disagreements on the dishes you both answered." },
+    "only-a": { title: `Only ${labelA} answered`, items: onlyAItems, html: onlyAItems.map((x) => onlyItemHTML(x, A.name)).join(""), empty: `${A.name} hasn't answered any dish on their own.` },
+    "only-b": { title: `Only ${labelB} answered`, items: onlyBItems, html: onlyBItems.map((x) => onlyItemHTML(x, B.name)).join(""), empty: `${B.name} hasn't answered any dish on their own.` },
+  };
+  const defaultHTML = `
     <div class="compare-section">
       <h2>Where you split · ${splitItems.length}</h2>
       ${splitItems.length ? `<ul class="compare-list">${splitHTML}</ul>` : '<p class="empty-note">No disagreements on the dishes you both answered.</p>'}
@@ -840,11 +841,54 @@ async function renderCompare(token, params) {
       <details class="review-details"${splitItems.length === 0 ? " open" : ""}><summary>Where you agreed · ${agreeItems.length}</summary>
         ${agreeItems.length ? `<ul class="compare-list" style="margin-top:12px">${agreeHTML}</ul>` : '<p class="empty-note" style="margin-top:10px">Nothing in common yet.</p>'}
       </details>
+    </div>`;
+
+  const body = $("#compare-body");
+  body.className = "";
+  body.innerHTML = `
+    <div class="compare-hero">
+      <p class="compare-names"><strong>${esc(labelA)}</strong> <span>vs</span> <strong>${esc(labelB)}</strong></p>
+      <div class="compare-score">${stats.agreement === null ? "—" : stats.agreement + "<small>%</small>"}</div>
+      <p class="compare-sub">${stats.common ? `${stats.agree} of ${plural(stats.common, "shared dish", "shared dishes")} matched` : "You haven't both answered the same dish yet"}</p>
+      <div class="compare-chips" role="group" aria-label="Filter dishes">
+        <button class="chip" type="button" data-filter="both-soup" aria-pressed="false">Both soup · ${stats.bothSoup}</button>
+        <button class="chip" type="button" data-filter="both-broth" aria-pressed="false">Both broth · ${stats.bothBroth}</button>
+        <button class="chip" type="button" data-filter="split" aria-pressed="false">Split · ${stats.split}</button>
+        <button class="chip" type="button" data-filter="only-a" aria-pressed="false">${esc(A.name)} only · ${onlyA}</button>
+        <button class="chip" type="button" data-filter="only-b" aria-pressed="false">${esc(B.name)} only · ${onlyB}</button>
+      </div>
     </div>
+    <div id="compare-results"></div>
     <div class="compare-actions">
       <button class="btn btn-primary" id="copy-compare" type="button">Copy link to this comparison</button>
       <a class="btn" href="#/leaderboard">Back to leaderboard</a>
     </div>`;
+
+  const resultsEl = $("#compare-results");
+  const chipEls = $$(".compare-chips .chip", body);
+  let activeFilter = null;
+  const paintFilter = (key) => {
+    activeFilter = key;
+    chipEls.forEach((chip) => chip.setAttribute("aria-pressed", chip.dataset.filter === key ? "true" : "false"));
+    if (!key) { resultsEl.innerHTML = defaultHTML; return; }
+    const f = filters[key];
+    resultsEl.innerHTML = `<div class="compare-section">
+      <div class="compare-section-head">
+        <h2>${esc(f.title)} · ${f.items.length}</h2>
+        <button class="link-btn filter-clear" type="button">Show all</button>
+      </div>
+      ${f.items.length ? `<ul class="compare-list">${f.html}</ul>` : `<p class="empty-note">${esc(f.empty)}</p>`}
+    </div>`;
+    $(".filter-clear", resultsEl).addEventListener("click", () => {
+      paintFilter(null);
+      const chip = chipEls.find((c) => c.dataset.filter === key);
+      if (chip) chip.focus();
+    });
+  };
+  chipEls.forEach((chip) => chip.addEventListener("click", () => {
+    paintFilter(activeFilter === chip.dataset.filter ? null : chip.dataset.filter);
+  }));
+  paintFilter(null);
 
   $("#copy-compare").addEventListener("click", async () => {
     const link = `${location.origin}${location.pathname}#/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`;
